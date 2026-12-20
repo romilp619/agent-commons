@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_commons.store import board, Conflict
-from agent_commons.council import open_council, show, submit, decide
+from agent_commons.council import decide, open_council, show, submit
+from agent_commons.store import Conflict, board
 
 
 class Project(unittest.TestCase):

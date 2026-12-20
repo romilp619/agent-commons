@@ -1,11 +1,11 @@
 """One private SQLite database per working tree. All state changes are transactions."""
 
-from contextlib import contextmanager
 import json
-from pathlib import Path
 import re
 import sqlite3
 import subprocess
+from contextlib import contextmanager
+from pathlib import Path
 
 
 class Conflict(ValueError):
@@ -31,8 +31,8 @@ def git(root, *args):
     result = subprocess.run(
         ["git", "-c", "core.fsmonitor=false", *args],
         cwd=root,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
+        check=False,
         timeout=15,
         encoding="utf-8",
         errors="replace",
@@ -88,9 +88,9 @@ def board(path=".", *, init=False):
     file = directory / "board.sqlite3"
     if directory.is_symlink() or file.is_symlink():
         raise Conflict("The board directory and database must not be symbolic links.")
+    if git(root, "ls-files", "--", ".agent-commons"):
+        raise Conflict("Untrack .agent-commons before using the board.")
     if init:
-        if git(root, "ls-files", "--", ".agent-commons"):
-            raise Conflict("Untrack .agent-commons before initializing.")
         directory.mkdir(mode=0o700, exist_ok=True)
         ignore = directory / ".gitignore"
         if ignore.is_symlink() or (ignore.exists() and ignore.read_text().strip() != "*"):
@@ -99,6 +99,8 @@ def board(path=".", *, init=False):
             ignore.write_text("*\n", encoding="utf-8")
     elif not file.is_file():
         raise Conflict("No board here. Run 'commons init' first.")
+    if not git(root, "check-ignore", "--", ".agent-commons/board.sqlite3"):
+        raise Conflict("The board must stay outside version control.")
     db = sqlite3.connect(file, timeout=10, isolation_level=None)
     try:
         db.row_factory = sqlite3.Row

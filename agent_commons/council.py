@@ -1,6 +1,6 @@
 """Two independent rounds. Expose a round only after every seat has submitted."""
 
-from .store import Conflict, text, key
+from .store import Conflict, key, text
 
 
 def open_council(board, idea, reviewers):
@@ -66,3 +66,21 @@ def decide(board, council, by, decision):
             "UPDATE councils SET chair=?, decision=? WHERE id=?", (by, text(decision), council)
         )
         return show(board, council)
+
+
+def queue(board, who=None):
+    """List pending actions without revealing any submitted text."""
+    items = []
+    for row in board.rows("SELECT id FROM councils WHERE decision IS NULL ORDER BY id"):
+        view = show(board, row["id"])
+        waiting = view.get("waiting_for", [])
+        if who is None or who in waiting:
+            items.append(
+                {
+                    "id": view["id"],
+                    "idea": view["idea"],
+                    "stage": view["stage"],
+                    "waiting_for": waiting,
+                }
+            )
+    return items
