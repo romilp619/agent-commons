@@ -97,12 +97,10 @@ class TestBoard(Project):
             with self.assertRaises(Conflict):
                 open_council(self.b, "Plan", names)
         open_council(self.b, "Plan", ["red", "blue"])
-        for by in ("red", "green", "red"):
-            if by == "red" and len(show(self.b, 1)["waiting_for"]) == 2:
-                submit(self.b, 1, by, "review", proposal="Stream", risk="Truncation")
-            else:
-                with self.assertRaises(Conflict):
-                    submit(self.b, 1, by, "review", proposal="Overwrite", risk="Wrong")
+        submit(self.b, 1, "red", "review", proposal="Stream", risk="Truncation")
+        for by in ("red", "green"):
+            with self.assertRaises(Conflict):
+                submit(self.b, 1, by, "review", proposal="Overwrite", risk="Wrong")
         self.assertNotIn("Stream", str(show(self.b, 1)))
         with self.assertRaises(Conflict):
             submit(self.b, 1, "blue", "refine", peer="red", improvement="Try")

@@ -125,3 +125,34 @@ class TestCLI(Project):
         value = "do not run $(anything) ' ; SELECT 1"
         self.call("memory", "put", "note", value, "--by", "blue")
         self.assertEqual(self.call("memory", "list")[0]["value"], value)
+
+    def test_explicit_argv_and_no_persisted_arguments(self):
+        self.b.add("Inspect argv", assign="red")
+        sentinel = "literal argument with spaces and $variables"
+        result = self.call(
+            "gate",
+            "run",
+            "1",
+            "test",
+            "--by",
+            "red",
+            "--",
+            sys.executable,
+            "-c",
+            "import sys; sys.exit(0 if sys.argv[1].startswith('literal argument') else 8)",
+            sentinel,
+        )
+        self.assertEqual(result["result"], "passed")
+        self.assertNotIn(sentinel, str(self.call("task", "show", "1")))
+        self.assertNotIn(
+            sentinel.encode(), (self.root / ".agent-commons/board.sqlite3").read_bytes()
+        )
+
+    def test_round_trip_handover_still_requires_new_receipts(self):
+        self.b.add("Round trip", assign="red")
+        self.call("gate", "run", "1", "test", "--by", "red", "--", sys.executable, "-V")
+        for sender, recipient in (("red", "blue"), ("blue", "red")):
+            self.b.handover(1, sender, recipient, "Done", "Check", "Encoding")
+        self.call("gate", "verify", "1", code=2)
+        self.call("task", "done", "1", "--by", "red", code=2)
+        self.assertEqual(len(self.b.transfers(1)), 2)

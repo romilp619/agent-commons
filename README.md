@@ -28,7 +28,7 @@ The demo creates a temporary Git repository, registers two **scripted** agents a
        council  Stream into a temporary file, then rename.
       handover  mira → leo
         memory  Dates are ISO 8601.
-   first_check  exit 1 · Completion blocked
+   first check  exit 1 · Completion blocked
          retry  passed
           task  done
 ```
