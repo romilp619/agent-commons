@@ -1,0 +1,11 @@
+.agent-commons/
+.venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+.coverage

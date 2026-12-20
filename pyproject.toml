@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-commons"
+version = "0.1.0"
+description = "Local task ownership, handovers, blind reviews and commit-bound checks for coding agents."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Agent Commons contributors"}]
+dependencies = []
+keywords = ["agents", "cli", "collaboration", "sqlite", "git"]
+
+[project.urls]
+Repository = "https://github.com/stijn3340-design/agent-commons"
+Issues = "https://github.com/stijn3340-design/agent-commons/issues"
+
+[project.scripts]
+commons = "agent_commons.cli:main"
+
+[tool.setuptools]
+packages = ["agent_commons"]
+
+[tool.ruff]
+line-length = 96
