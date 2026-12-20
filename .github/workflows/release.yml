@@ -1,0 +1,69 @@
+name: Package an existing release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag (vMAJOR.MINOR.PATCH)
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency: release-assets
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      revision: ${{ steps.tag.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - id: tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
+          revision=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - run: python -m pip install build==1.6.1 setuptools==84.2.1 wheel==0.48.0
+      - name: Build, test and verify the four packages
+        env:
+          TAG: ${{ inputs.tag }}
+        run: bash scripts/package.sh "$TAG" release-files
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: release-files/
+          if-no-files-found: error
+          retention-days: 1
+  attach:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: files
+      - name: Verify the tag and attach files without overwriting existing assets
+        working-directory: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          REVISION: ${{ needs.package.outputs.revision }}
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$REVISION"
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          version=${TAG#v}
+          sha256sum --strict -c SHA256SUMS
+          gh release upload "$TAG" "agent-commons-$version.pyz" "agent-commons-$version.zip" \
+            "agent_commons-$version-py3-none-any.whl" "agent_commons-$version.tar.gz" SHA256SUMS

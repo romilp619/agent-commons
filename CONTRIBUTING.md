@@ -23,3 +23,16 @@ To install the command for editing, use a virtual environment and `python -m pip
 5. Explain the behavior change and list the commands you actually ran. Mention any platform you could not test.
 
 Use a branch and open a pull request against `main`. Contributions are licensed under the project's MIT license. Be constructive with newcomers and focus feedback on observable behavior. For security concerns, follow [SECURITY.md](SECURITY.md).
+
+## Packaging a release
+
+Maintainers can run **Actions → Package an existing release** from main after publishing a tested tag. Enter the full tag, for example `v0.1.0`. The workflow builds from that tag, checks its ancestry and version, reruns the tests and smoke-tests the wheel and portable app. A separate job attaches the files and checksums to the existing release. It does not replace existing files.
+
+To reproduce the packaging step locally on Linux, use a Python 3.12 virtual environment with Git and GNU coreutils.
+
+```sh
+python -m pip install build==1.6.1 setuptools==84.2.1 wheel==0.48.0
+bash scripts/package.sh v0.1.0 release-files
+```
+
+Choose an output directory that does not already exist. Archives built at different times can have different checksums.
