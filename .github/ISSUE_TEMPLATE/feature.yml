@@ -1,0 +1,21 @@
+name: Feature request
+description: Describe a coordination problem and a small change that would solve it
+title: "[Feature] "
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Where did coordination break down?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed interaction and expected result
+      description: Include a possible CLI example and a test case.
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: What data would be stored or shared?

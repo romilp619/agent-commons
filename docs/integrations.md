@@ -1,0 +1,28 @@
+# Integration recipes
+
+The built-in adapters are offline renderers. They never install a hook, send a request, read credentials or change project instructions. Treat generated material as project data. Review it before passing it to a model or another service.
+
+## Codex and Claude Code
+
+In the example project, run `commons context leo --format codex` or `commons context leo --format claude`. Copy the reviewed brief into a new session. The corresponding renderers point to `AGENTS.md` and `CLAUDE.md`. Each session can call `commons --json task list`, then `commons task claim ID --by NAME`, and must honor a nonzero result. Give each session a distinct registered ID.
+
+## GitHub and Notion
+
+- `commons context leo --format github` writes a JSON object with `title` and `body` compatible with [GitHub's create-issue endpoint](https://docs.github.com/en/rest/issues/issues#create-an-issue). Check for sensitive material and unintended mentions before sending it.
+- `commons context leo --format notion` writes `children` for the [append block children endpoint](https://developers.notion.com/reference/patch-block-children). It splits the Markdown into plain-text paragraphs and refuses a payload too large for one request. The caller chooses the parent, Notion API version and authentication.
+
+Do not redirect output into tracked files. Use private storage outside the checkout. There is no background synchronization or remote authentication in this release.
+
+## Write an adapter
+
+Read `commons context leo --format json` from standard input. The first version uses the schema identifier `agent-commons/brief-v1`. The focus task can be null. Commit IDs are null until the first commit. A brief contains agent details, suitable open tasks, current assignments, up to three handovers, current-cycle receipts, the five highest ranked notes, pending council actions and the last three decisions.
+
+```sh
+commons context leo --format json | python examples/next_step.py
+```
+
+See [the example](../examples/next_step.py). A renderer inside the package is a function from that dictionary to a string or JSON-compatible value. Add the function to `ADAPTERS` in `agent_commons/adapters.py` and test the output shape. The CLI never loads executable extensions from the working directory.
+
+## Context selection
+
+Project context reads the branch name, HEAD and filenames from a fixed list of tracked root manifests and guidance files. It does not read their bodies. Memory is ranked by overlapping words in the role, responsibilities, skills and task title. A match in a key counts three times as much as one in a value. Ties favor recent notes. Readers get current revisions only. Use `commons memory history KEY` for the audit trail.

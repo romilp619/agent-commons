@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="246" viewBox="0 0 1040 246" role="img" aria-labelledby="title desc">
+  <title id="title">One task changes hands</title>
+  <desc id="desc">Mira claims task 1. Leo takes over. A failed check blocks completion until a fresh pass on the current commit.</desc>
+  <rect width="1040" height="246" rx="14" fill="#12242b"/>
+  <g font-family="ui-monospace, monospace" font-size="16" fill="#b9d1d1">
+    <text x="34" y="41" letter-spacing="2">TASK 01   /   CSV EXPORT</text>
+    <text x="1005" y="41" text-anchor="end">LOCAL BOARD  ·  GIT + SQLITE</text>
+    <path d="M35 64H1005" stroke="#384c50"/>
+    <text x="36" y="117" fill="#f2d789">MIRA</text><text x="36" y="177" fill="#7ee1cb">LEO</text>
+    <path d="M118 110H987M118 170H987" stroke="#516267" stroke-dasharray="3 7"/>
+    <g fill="none" stroke-width="4">
+      <path d="M132 110H322 C365 110 368 140 393 140" stroke="#f2d789"/>
+      <path d="M393 140C420 140 423 170 468 170H635" stroke="#7ee1cb"/>
+      <path d="M635 170H666C710 170 697 110 751 110H803C854 110 839 170 890 170H956" stroke="#7ee1cb"/>
+    </g>
+    <circle cx="132" cy="110" r="8" fill="#f2d789"/>
+    <path d="M393 128l12 12-12 12-12-12Z" fill="#f4f3e7"/>
+    <circle cx="635" cy="170" r="13" fill="#12242b" stroke="#ff9d87" stroke-width="3"/>
+    <path d="M630 165l10 10m0-10-10 10" stroke="#ff9d87" stroke-width="3"/>
+    <circle cx="956" cy="170" r="15" fill="#7ee1cb"/>
+    <path d="M948 169l6 6 10-11" stroke="#12242b" stroke-width="3" fill="none"/>
+    <g font-family="system-ui, sans-serif" font-weight="600" font-size="19" fill="#f4f3e7" text-anchor="middle">
+      <text x="144" y="219">Claim</text><text x="393" y="219">Handover</text><text x="635" y="219">Failed check</text>
+      <text x="777" y="98">Recheck</text><text x="956" y="219">Done</text>
+    </g>
+  </g>
+</svg>

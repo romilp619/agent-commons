@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible problem with the CLI or project board
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Use SECURITY.md for sensitive issues. Replace real project data with synthetic examples.
+  - type: input
+    id: environment
+    attributes:
+      label: Agent Commons, Python, Git and OS versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps in a disposable Git project
+      description: Include the exact command sequence without credentials or private notes.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior, including exit code
+    validations:
+      required: true
